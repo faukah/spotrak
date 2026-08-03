@@ -8,12 +8,6 @@
 let
   cfg = config.services.spotrak;
   inherit (lib) mkDefault mkIf optionals;
-  forwardedHeaders = ''
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-  '';
   webDeno = "${pkgs.deno}/bin/deno run -A --cached-only web/server.ts";
 in
 {
@@ -53,7 +47,7 @@ in
         locations = {
           "/api/" = {
             proxyPass = "http://127.0.0.1:${toString cfg.backendPort}";
-            extraConfig = forwardedHeaders;
+            recommendedProxySettings = true;
           };
 
           "/" = {
@@ -64,7 +58,7 @@ in
           "@ssr" = {
             proxyPass = "http://127.0.0.1:${toString cfg.webPort}";
             proxyWebsockets = true;
-            extraConfig = forwardedHeaders;
+            recommendedProxySettings = true;
           };
         };
       };
