@@ -53,6 +53,16 @@ in
       description = "Backend state directory (holds the import upload cache).";
     };
 
+    address = mkOption {
+      type = types.str;
+      default = "::1";
+      example = "0.0.0.0";
+      description = ''
+        Address the backend and frontend listen on. For IPv6, write the literals
+        unbracketed, as the module adds brackets where they are needed.
+      '';
+    };
+
     backendPort = mkOption {
       type = types.port;
       default = 8080;
@@ -132,13 +142,17 @@ in
 
       hostName = mkOption {
         type = types.str;
-        default = builtins.replaceStrings [
-          "https://"
-          "http://"
-        ] [
-          ""
-          ""
-        ] cfg.apiEndpoint;
+        default =
+          builtins.replaceStrings
+            [
+              "https://"
+              "http://"
+            ]
+            [
+              ""
+              ""
+            ]
+            cfg.apiEndpoint;
         defaultText = literalExpression ''
           builtins.replaceStrings [ "https://" "http://" ] [ "" "" ] config.services.spotrak.apiEndpoint
         '';

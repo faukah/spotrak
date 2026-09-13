@@ -16,6 +16,7 @@ pub struct Config {
     pub spotify_secret: SecretString,
     pub spotify_token_encryption_key: SecretString,
     pub spotify_market: Option<String>,
+    pub host: IpAddr,
     pub port: u16,
     pub timezone: Tz,
     pub log_level: String,
@@ -61,6 +62,7 @@ impl Config {
         let spotify_token_encryption_key = SecretString::from(spotify_token_encryption_key_raw);
         let spotify_secret = SecretString::from(spotify_secret_raw);
         let spotify_market = parse_market(optional_non_empty("SPOTIFY_MARKET"))?;
+        let host = parse_or("HOST", IpAddr::from([0, 0, 0, 0]))?;
         let port = parse_or("PORT", 8080)?;
         let timezone = parse_timezone(&env::var("TIMEZONE").unwrap_or_else(|_| "UTC".to_owned()))?;
         let log_level = env::var("LOG_LEVEL").unwrap_or_else(|_| "info".to_owned());
@@ -104,6 +106,7 @@ impl Config {
             spotify_secret,
             spotify_token_encryption_key,
             spotify_market,
+            host,
             port,
             timezone,
             log_level,
@@ -139,6 +142,7 @@ impl fmt::Debug for Config {
             .field("spotify_secret", &"<redacted>")
             .field("spotify_token_encryption_key", &"<redacted>")
             .field("spotify_market", &self.spotify_market)
+            .field("host", &self.host)
             .field("port", &self.port)
             .field("timezone", &self.timezone)
             .field("log_level", &self.log_level)

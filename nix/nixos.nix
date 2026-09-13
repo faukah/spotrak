@@ -9,6 +9,10 @@ let
   cfg = config.services.spotrak;
   inherit (lib) mkDefault mkIf optionals;
   webDeno = "${pkgs.deno}/bin/deno run -A --cached-only web/server.ts";
+
+  authority =
+    port:
+    "${if lib.hasInfix ":" cfg.address then "[${cfg.address}]" else cfg.address}:${toString port}";
 in
 {
   imports = [ ./options.nix ];
@@ -46,7 +50,7 @@ in
         enableACME = mkDefault true;
         locations = {
           "/api/" = {
-            proxyPass = "http://127.0.0.1:${toString cfg.backendPort}";
+            proxyPass = "http://${authority cfg.backendPort}";
             recommendedProxySettings = true;
           };
 
@@ -56,7 +60,7 @@ in
           };
 
           "@ssr" = {
-            proxyPass = "http://127.0.0.1:${toString cfg.webPort}";
+            proxyPass = "http://${authority cfg.webPort}";
             proxyWebsockets = true;
             recommendedProxySettings = true;
           };
@@ -80,6 +84,7 @@ in
         CLIENT_ENDPOINT = cfg.clientEndpoint;
         CORS = cfg.cors;
         SPOTIFY_PUBLIC = cfg.spotifyPublic;
+        HOST = cfg.address;
         PORT = toString cfg.backendPort;
         IMPORT_DIR = "${cfg.stateDir}/imports";
       }
@@ -106,9 +111,9 @@ in
       ];
 
       environment = {
-        HOST = "127.0.0.1";
+        HOST = cfg.address;
         PORT = toString cfg.webPort;
-        SERVER_API_ENDPOINT = "http://127.0.0.1:${toString cfg.backendPort}";
+        SERVER_API_ENDPOINT = "http://${authority cfg.backendPort}";
         HOME = "/var/lib/spotrak-web";
         DENO_DIR = "/var/lib/spotrak-web/deno";
         DENO_NO_UPDATE_CHECK = "1";

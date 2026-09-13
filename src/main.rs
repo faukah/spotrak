@@ -101,7 +101,7 @@ async fn write_openapi(output: Option<PathBuf>) -> Result<()> {
 }
 
 async fn serve(config: Config) -> Result<()> {
-    let port = config.port;
+    let addr = SocketAddr::new(config.host, config.port);
     let state = AppState::connect(config).await?;
     tracing::info!(
         spotify_api_delay_ms = state.config.spotify_api_delay.as_millis(),
@@ -114,7 +114,6 @@ async fn serve(config: Config) -> Result<()> {
     spawn_artist_hydration_worker(state.clone());
 
     let router = app::build(state);
-    let addr = SocketAddr::from(([0, 0, 0, 0], port));
     let listener = TcpListener::bind(addr)
         .await
         .map_err(|err| crate::error::AppError::internal(err.to_string()))?;

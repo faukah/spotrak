@@ -15,6 +15,10 @@ let
     getExe
     ;
 
+  authority =
+    port:
+    "${if lib.hasInfix ":" cfg.address then "[${cfg.address}]" else cfg.address}:${toString port}";
+
   exports = concatStringsSep "\n" (
     mapAttrsToList (k: v: "export ${k}=${escapeShellArg v}") (
       {
@@ -23,6 +27,7 @@ let
         CLIENT_ENDPOINT = cfg.clientEndpoint;
         CORS = cfg.cors;
         SPOTIFY_PUBLIC = cfg.spotifyPublic;
+        HOST = cfg.address;
         PORT = toString cfg.backendPort;
         IMPORT_DIR = "${cfg.stateDir}/imports";
       }
@@ -38,8 +43,8 @@ let
   '';
 
   webScript = pkgs.writeShellScript "spotrak-web-serve" ''
-    export HOST=127.0.0.1 PORT=${toString cfg.webPort}
-    export SERVER_API_ENDPOINT=http://127.0.0.1:${toString cfg.backendPort}
+    export HOST=${escapeShellArg cfg.address} PORT=${toString cfg.webPort}
+    export SERVER_API_ENDPOINT=http://${authority cfg.backendPort}
     export HOME=/var/lib/spotrak-web DENO_DIR=/var/lib/spotrak-web/deno DENO_NO_UPDATE_CHECK=1
     mkdir -p "$DENO_DIR"
     cd ${cfg.webPackage}
