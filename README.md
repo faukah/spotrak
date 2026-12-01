@@ -1,8 +1,10 @@
+
+
 <!-- markdownlint-disable MD033 MD041 -->
 <div align="center">
   <h1 id="header">Spotrak</h1>
   <br/>
-  <h6>A no-bullshit, self-hostable music tracking dashboard for Spotify.</h1>
+  <h6>A no-bullshit, self-hostable music tracking dashboard for Spotify.</h6>
   <br/>
 </div>
 
@@ -33,7 +35,7 @@ uv run scripts/precache_tracks_from_spotify_data.py --dry-run
 uv run scripts/precache_tracks_from_spotify_data.py
 ```
 
-This scans queued, running, and failed `full-privacy` import files, extracts `spotify:track:{id}`
+This scans queued, progress, and failed `full-privacy` import files, extracts `spotify:track:{id}`
 values, fills the existing `tracks.raw` cache plus related album/artist rows, and does not ingest
 listening events itself.
 
